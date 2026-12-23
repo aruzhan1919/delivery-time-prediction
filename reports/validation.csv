@@ -1,0 +1,9 @@
+model,cv_mae,fold_sd,scenario
+ridge,9.299238,0.630169,without_prep
+boosting,9.601684,0.813760,without_prep
+forest,9.885805,1.055253,without_prep
+median,17.725000,1.060693,without_prep
+ridge,6.611803,0.499478,with_prep
+boosting,7.380302,0.568067,with_prep
+forest,7.602712,0.580940,with_prep
+median,17.725000,1.060693,with_prep

@@ -1,0 +1,7 @@
+{
+  "seed": 42,
+  "folds": 5,
+  "test_orders": 200,
+  "calibration_orders": 200,
+  "coverage": 0.90
+}
