@@ -4,8 +4,6 @@
 
 Change distance, traffic and weather to see how the ETA and prediction interval change. The browser evaluates the two exported Ridge models locally.
 
-[![Delivery estimate of 39.29 minutes for a 5.8 km bicycle trip with a 90% interval of 17.69 to 60.89 minutes](docs/demo.jpg)](https://aruzhan1919.github.io/aruzhan1919/#delivery)
-
 How much does knowing the preparation time improve a delivery estimate?
 
 On 200 held-out orders, Ridge regression missed the recorded delivery time by **8.54 minutes on average** without preparation time. With the recorded preparation time available, the error fell to **6.02 minutes**. The first result is the relevant one when the kitchen has yet to finish the order.
@@ -23,24 +21,6 @@ On 200 held-out orders, Ridge regression missed the recorded delivery time by **
 | Ridge with preparation time | 6.02 | 8.78 | 0.828 | 83.0% | 12.31 |
 
 Ridge reduced MAE by **51.1%** relative to the median without using preparation time. Adding recorded preparation time reduced MAE by a further **29.5%**. Both scenarios assume that courier assignment, distance, weather, traffic, vehicle and time of day are available or can be marked missing. If a restaurant supplies an *estimated* prep time, validate that input separately. The target in both scenarios is total delivery duration.
-
-## Architecture
-
-[Training](src/train.py) fits separate pipelines for orders with and without a known preparation time. Both the [API](src/api.py) and [batch command](src/predict.py) load the saved pipelines and calibration radii.
-
-```mermaid
-flowchart TD
-    A["600 training orders"] --> B["Select and fit two Ridge pipelines"]
-    B --> C["Calibrate prediction intervals"]
-    D["200 calibration orders"] --> C
-    C --> E["eta.joblib"]
-    E --> F["Shared prediction logic"]
-    G["FastAPI request"] --> F
-    H["Batch CSV"] --> F
-    F --> I["ETA and interval in minutes"]
-```
-
-The browser runs the exported coefficients and interval calculations locally. It does not call the API.
 
 ## How the comparison works
 
