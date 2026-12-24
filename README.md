@@ -1,5 +1,9 @@
 # Food delivery time prediction
 
+**[Try the interactive demo ↗](https://aruzhan1919.github.io/aruzhan1919/#delivery)**
+
+Change distance, traffic and weather to see how the ETA and prediction interval change. The browser evaluates the two exported Ridge models locally.
+
 How much does knowing the preparation time improve a delivery estimate?
 
 On 200 held-out orders, Ridge regression missed the recorded delivery time by **8.54 minutes on average** without preparation time. With the recorded preparation time available, the error fell to **6.02 minutes**. The first result is the relevant one when the kitchen has yet to finish the order.
