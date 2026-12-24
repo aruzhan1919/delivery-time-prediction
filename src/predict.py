@@ -1,25 +1,22 @@
-"""Refit the CV-selected model on the original fitting partition for a batch."""
+"""Score orders with locally trained pipelines and calibration radii."""
 import argparse
-import json
+import joblib
 from pathlib import Path
 
 import pandas as pd
 
-from .model import PREP, columns, predict, split
+from .model import PREP, columns, estimate
 
 
-def batch(orders, known):
+def batch(orders, known, bundles=None):
     missing = set(columns(known)) - set(orders.columns)
     if missing:
         raise ValueError(f"Missing input columns: {sorted(missing)}")
     if known and orders[PREP].isna().any():
         raise ValueError("Use the default scenario if preparation time is unknown")
-    cfg = json.loads(Path("configs/eta.json").read_text())
-    fit, cal, _ = split(pd.read_csv("Food_Delivery_Times.csv"), cfg)
-    cv = pd.read_csv("reports/validation.csv")
-    scenario = "with_prep" if known else "without_prep"
-    selected = cv[cv.scenario == scenario].sort_values("cv_mae").iloc[0].model
-    result = predict(fit, cal, orders, known, selected, cfg)
+    if bundles is None:
+        bundles = joblib.load(Path("reports/eta.joblib"))
+    result = estimate(bundles[known], orders, known)
     return orders.join(result)
 
 

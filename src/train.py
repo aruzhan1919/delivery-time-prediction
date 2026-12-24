@@ -1,3 +1,4 @@
+import joblib
 """Compare two information scenarios on identical order partitions."""
 import argparse
 import json
@@ -7,7 +8,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import r2_score
 
-from .model import TARGET, predict, select, split
+from .model import calibrate, TARGET, predict, select, split
 
 
 def metrics(df):
@@ -22,9 +23,11 @@ def metrics(df):
 
 def run(data, cfg, out):
     fit, cal, test = split(data, cfg)
+    bundles = {}
     comparisons, diagnostics, predictions = [], [], []
     for known, label in [(False, "without_prep"), (True, "with_prep")]:
         cv = select(fit, known, cfg)
+        bundles[known] = calibrate(fit, cal, known, cv.model.iloc[0], cfg)
         comparisons.append(cv.assign(scenario=label))
         for name in dict.fromkeys([cv.model.iloc[0], "median"]):
             result = predict(fit, cal, test, known, name, cfg)
@@ -40,6 +43,7 @@ def run(data, cfg, out):
                                             segment=str(value) if pd.notna(value) else "missing",
                                             **metrics(group)))
     out.mkdir(exist_ok=True, parents=True)
+    joblib.dump(bundles, out / "eta.joblib")
     summary = pd.DataFrame(diagnostics)
     tables = {"validation": pd.concat(comparisons), "errors": summary,
               "test_predictions": pd.concat(predictions),

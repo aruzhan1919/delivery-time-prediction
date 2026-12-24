@@ -71,10 +71,19 @@ def radius(errors, coverage):
     return float(np.sort(np.abs(errors))[rank - 1])
 
 
-def predict(fit, cal, orders, known, name, cfg):
+def calibrate(fit, cal, known, name, cfg):
     fields = columns(known)
     model = candidate(name, known, cfg["seed"]).fit(fit[fields], fit[TARGET])
     width = radius(cal[TARGET] - model.predict(cal[fields]), cfg["coverage"])
-    point = model.predict(orders[fields])
+    return model, width
+
+
+def estimate(bundle, orders, known):
+    model, width = bundle
+    point = model.predict(orders[columns(known)])
     return pd.DataFrame({"eta": point, "lower": point - width, "upper": point + width},
                         index=orders.index)
+
+
+def predict(fit, cal, orders, known, name, cfg):
+    return estimate(calibrate(fit, cal, known, name, cfg), orders, known)

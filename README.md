@@ -42,8 +42,8 @@ Tested with Python 3.12. Run from the repository root.
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-eta.txt
-python -m unittest discover -s tests -v
 python -m src.train
+python -m unittest discover -s tests -v
 python -m src.plot
 ```
 
@@ -56,7 +56,7 @@ python -m src.predict examples/orders.csv
 python -m src.predict examples/orders.csv --known-prep
 ```
 
-Use the [sample CSV](examples/orders.csv) as a template. The default ignores Preparation_Time_min and accepts files without that column. The second command requires a known preparation time for every row. Both commands use the saved validation ranking, refit locally and append eta, lower and upper in minutes.
+Use the [sample CSV](examples/orders.csv) as a template. The default ignores Preparation_Time_min and accepts files without that column. The second command requires a known preparation time for every row. Both commands load the pipelines and interval radii from `reports/eta.joblib` and append eta, lower and upper in minutes.
 
 ## Original notebook
 
@@ -68,3 +68,21 @@ To reproduce that work, use a separate environment and run all cells in sequence
 python -m pip install -r requirements.txt
 python -m jupyterlab 'food_delivery_regression (3).ipynb'
 ```
+
+## Serve predictions
+
+Training saves both calibrated pipelines once. Use only artifacts you trained locally. The API loads them on startup and needs no training CSV at inference time.
+
+```bash
+python -m uvicorn src.api:app
+# Or build and run the container, which trains during build
+docker build -t delivery-eta .
+docker run --rm -p 127.0.0.1:8000:8000 delivery-eta
+```
+
+```bash
+curl http://127.0.0.1:8000/predict -H 'Content-Type: application/json' \
+  -d '{"Distance_km":5.8,"Weather":"Clear","Traffic_Level":"Low","Time_of_Day":"Afternoon","Vehicle_Type":"Bike","Courier_Experience_yrs":2}'
+```
+
+This order returns an ETA of 39.29 minutes with a nominal 90% interval of 17.69 to 60.89 minutes (rounded). Include `Preparation_Time_min` only when the actual duration is known. Both estimates refer to total delivery time.
